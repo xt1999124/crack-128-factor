@@ -43,6 +43,12 @@ def _sieve(limit):
 
 
 _SMALL_PRIMES = _sieve(1000)
+# Primorial of the small primes: one gcd against it tells whether trial
+# division can find anything at all, which skips the whole loop for the
+# many inputs whose factors are all large.
+_PRIMORIAL = 1
+for _p in _SMALL_PRIMES:
+    _PRIMORIAL *= _p
 _MR_SMALL = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
 # Deterministic for n < 2**64.
 _MR_BASES = (2, 325, 9375, 28178, 450775, 9780504, 1795265022)
@@ -278,6 +284,12 @@ def _quick_phase(n):
     """Trial division + primality. Returns (small_factors, hard_rest_or_None)."""
     res = []
     m = n
+    if _gcd(m, _PRIMORIAL) == 1:
+        # No prime <= 1000 divides m: trial division would find nothing.
+        if _is_prime(m):
+            res.append(m)
+            return res, None
+        return res, m
     for p in _SMALL_PRIMES:
         if p * p > m:
             break
